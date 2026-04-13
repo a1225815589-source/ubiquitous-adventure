@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="创新建议平台 - 一个高端、专业的创意管理系统">
+    <title>{% block title %}创新建议平台{% endblock %}</title>
+    
+    <!-- Icon Library - Feather Icons (极简风格) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.css">
+    
+    <!-- 自定义样式 -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                创新建议平台
+            </div>
+            {% if session.get('user_id') %}
+            <ul class="navbar-nav">
+                <li>
+                    <button class="navbar-link" id="profileBtn" style="background: none; border: none; cursor: pointer; padding: 0; display: flex; align-items: center; gap: var(--spacing-sm);">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        {{ session.get('name') }}
+                    </button>
+                </li>
+                <li>
+                    <a href="{{ url_for('logout') }}" class="navbar-link">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        退出
+                    </a>
+                </li>
+            </ul>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- 消息提示 -->
+    <div class="page-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'error' if category == 'danger' else 'warning' if category == 'warning' else 'info' }} mb-lg">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- 主要内容 -->
+    {% block content %}{% endblock %}
+
+    <!-- 修改密码弹窗 -->
+    {% if session.get('user_id') %}
+    <div class="modal-overlay" id="changePasswordModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">修改密码</h2>
+                <button type="button" class="modal-close" onclick="closeModal('changePasswordModal')">
+                    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form method="POST" action="{{ url_for('change_password') }}" id="changePasswordForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">旧密码</label>
+                        <input type="password" name="old_password" class="form-control" placeholder="输入旧密码" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">新密码</label>
+                        <input type="password" name="new_password" class="form-control" placeholder="输入新密码（至少6个字符）" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">确认新密码</label>
+                        <input type="password" name="confirm_password" class="form-control" placeholder="再次输入新密码" required />
+                        <div id="passwordError" class="alert alert-error" style="display: none; margin-top: var(--spacing-md);"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('changePasswordModal')">取消</button>
+                    <button type="submit" class="btn btn-primary">
+                        <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        确定
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 脚本 -->
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        feather.replace();
+
+        // 个人中心菜单
+        const profileBtn = document.getElementById('profileBtn');
+        if (profileBtn) {
+            profileBtn.addEventListener('click', () => {
+                const modal = document.getElementById('changePasswordModal');
+                if (modal) {
+                    modal.classList.add('active');
+                }
+            });
+        }
+
+        // 修改密码表单验证
+        const changePasswordForm = document.getElementById('changePasswordForm');
+        if (changePasswordForm) {
+            changePasswordForm.addEventListener('submit', (e) => {
+                const newPassword = changePasswordForm.querySelector('input[name="new_password"]').value;
+                const confirmPassword = changePasswordForm.querySelector('input[name="confirm_password"]').value;
+                const errorDiv = document.getElementById('passwordError');
+
+                if (newPassword !== confirmPassword) {
+                    e.preventDefault();
+                    errorDiv.textContent = '两次输入的新密码不一致，请检查';
+                    errorDiv.style.display = 'block';
+                    return false;
+                }
+
+                if (newPassword.length < 6) {
+                    e.preventDefault();
+                    errorDiv.textContent = '新密码至少需要6个字符';
+                    errorDiv.style.display = 'block';
+                    return false;
+                }
+
+                errorDiv.style.display = 'none';
+            });
+        }
+
+        // 模态框控制
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // 模态框打开（使用 data-bs-toggle 属性）
+        document.addEventListener('click', (e) => {
+            if (e.target.hasAttribute('data-bs-toggle')) {
+                const target = e.target.getAttribute('data-bs-target');
+                const modal = document.querySelector(target);
+                if (modal) {
+                    modal.classList.add('active');
+                }
+            }
+        });
+
+        // 点击模态框外部关闭
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

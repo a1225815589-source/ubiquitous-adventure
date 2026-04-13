@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4"><div class="card p-4">
+        <h5 class="fw-bold mb-4">创建新员工</h5>
+        <form method="POST"><input type="hidden" name="action" value="add">
+            <div class="mb-2"><label class="small">账号</label><input name="username" class="form-control" required></div>
+            <div class="mb-2"><label class="small">初始密码</label><input name="password" class="form-control" type="password" required></div>
+            <div class="mb-2"><label class="small">真实姓名</label><input name="real_name" class="form-control" required></div>
+            <div class="mb-2"><label class="small">部门</label><input name="dept" class="form-control" required></div>
+            <div class="mb-3"><label class="small">角色</label><select name="role" class="form-select"><option value="staff">员工</option><option value="leader">领导/经理</option></select></div>
+            <button type="submit" class="btn btn-primary w-100 fw-bold">保存账号</button>
+        </form>
+    </div></div>
+    <div class="col-md-8"><div class="card p-4">
+        <h5 class="fw-bold mb-4">全员管理清单</h5>
+        <table class="table align-middle">
+            <thead class="table-light"><tr><th>姓名/工号</th><th>部门</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.real_name }}<br><small class="text-muted">{{ u.username }}</small></td>
+                    <td>{{ u.dept }}</td>
+                    <td>{{ '领导' if u.role == 'leader' else '员工' }}</td>
+                    <td><span class="badge bg-{{'success' if u.status==1 else 'danger'}}">{{'正常' if u.status==1 else '禁用'}}</span></td>
+                    <td><form method="POST" style="display:inline;"><input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="{{ u.id }}"><button class="btn btn-sm btn-outline-secondary">{{'禁用' if u.status==1 else '启用'}}</button></form></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div></div>
+</div>
+{% endblock %}

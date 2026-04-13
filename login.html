@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 创新建议平台{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <!-- 登录头 -->
+        <div class="login-header">
+            <h1 class="login-title">创新建议平台</h1>
+            <p class="login-subtitle">管理和追踪您的创意建议</p>
+        </div>
+
+        <!-- 登录表单 -->
+        <form method="POST" id="loginForm" novalidate>
+            <!-- 用户名 -->
+            <div class="form-group">
+                <label for="username" class="form-label">用户名</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="u" 
+                    class="form-control" 
+                    placeholder="输入用户名"
+                    required
+                    autofocus
+                />
+            </div>
+
+            <!-- 密码 -->
+            <div class="form-group">
+                <label for="password" class="form-label">密码</label>
+                <div class="input-group">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="p" 
+                        class="form-control" 
+                        placeholder="输入密码"
+                        required
+                    />
+                    <button type="button" class="input-group-button" id="togglePassword">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 错误提示 -->
+            {% if get_flashed_messages(category_filter=['danger']) %}
+            <div class="alert alert-error mb-lg">
+                <strong>登录失败</strong><br>
+                {% for message in get_flashed_messages(category_filter=['danger']) %}
+                {{ message }}<br>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- 登录按钮 -->
+            <button type="submit" class="btn btn-primary btn-lg" id="loginBtn">
+                <span class="btn-text">登 录</span>
+            </button>
+        </form>
+
+        <!-- 页脚提示 -->
+        <div class="alert alert-info mt-lg">
+            首次登录？请联系管理员获取您的账号和密码
+        </div>
+    </div>
+</div>
+
+<script>
+    // 密码显示/隐藏
+    const toggleBtn = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+
+    toggleBtn.addEventListener('click', () => {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+    });
+
+    // 表单验证
+    const form = document.getElementById('loginForm');
+    const usernameInput = document.getElementById('username');
+    const loginBtn = document.getElementById('loginBtn');
+
+    form.addEventListener('submit', (e) => {
+        if (!usernameInput.value.trim() || !passwordInput.value) {
+            e.preventDefault();
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-error mb-lg';
+            alert.innerHTML = '<strong>请输入用户名和密码</strong>';
+            form.insertBefore(alert, form.firstChild);
+            return;
+        }
+
+        loginBtn.classList.add('btn-loading');
+        loginBtn.disabled = true;
+    });
+</script>
+{% endblock %}

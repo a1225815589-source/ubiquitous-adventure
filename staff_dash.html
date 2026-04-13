@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}我的建议 - 创新建议平台{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- 页面头 -->
+    <div class="page-header">
+        <h1 class="page-title">我的创新建议</h1>
+        <p class="page-subtitle">管理和追踪您提交的所有建议</p>
+    </div>
+
+    <!-- 提交建议卡片 -->
+    <div class="card mb-2xl">
+        <div class="card-header">
+            <h2 class="card-title">提交新建议</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data" id="suggestionForm" novalidate>
+                <!-- 标题和分类 -->
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label for="title" class="form-label">建议标题</label>
+                        <input 
+                            type="text" 
+                            id="title" 
+                            name="title" 
+                            class="form-control" 
+                            placeholder="请输入建议标题"
+                            maxlength="100"
+                            required
+                        />
+                        <small class="text-secondary mt-sm" style="display: block;">
+                            <span id="titleCount">0</span>/100
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label for="category" class="form-label">分类</label>
+                        <select id="category" name="category" class="form-control" required>
+                            <option value="">选择分类</option>
+                            <option value="生产优化">生产优化</option>
+                            <option value="成本降低">成本降低</option>
+                            <option value="质量改进">质量改进</option>
+                            <option value="安全管理">安全管理</option>
+                            <option value="流程优化">流程优化</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 现状描述 -->
+                <div class="form-group">
+                    <label for="desc_now" class="form-label">现状描述</label>
+                    <textarea 
+                        id="desc_now" 
+                        name="desc_now" 
+                        class="form-control" 
+                        rows="4" 
+                        placeholder="详细描述当前存在的问题..."
+                        maxlength="1000"
+                        required
+                    ></textarea>
+                    <small class="text-secondary mt-sm" style="display: block;">
+                        <span id="descNowCount">0</span>/1000
+                    </small>
+                </div>
+
+                <!-- 改进方案 -->
+                <div class="form-group">
+                    <label for="desc_plan" class="form-label">改进方案</label>
+                    <textarea 
+                        id="desc_plan" 
+                        name="desc_plan" 
+                        class="form-control" 
+                        rows="4" 
+                        placeholder="提出您的具体改进方案..."
+                        maxlength="1000"
+                        required
+                    ></textarea>
+                    <small class="text-secondary mt-sm" style="display: block;">
+                        <span id="descPlanCount">0</span>/1000
+                    </small>
+                </div>
+
+                <!-- 预期效果 -->
+                <div class="form-group">
+                    <label for="desc_result" class="form-label">预期效果</label>
+                    <textarea 
+                        id="desc_result" 
+                        name="desc_result" 
+                        class="form-control" 
+                        rows="4" 
+                        placeholder="说明实施后的预期效果..."
+                        maxlength="1000"
+                        required
+                    ></textarea>
+                    <small class="text-secondary mt-sm" style="display: block;">
+                        <span id="descResultCount">0</span>/1000
+                    </small>
+                </div>
+
+                <!-- 文件上传 -->
+                <div class="form-group">
+                    <label for="file" class="form-label">上传附件（可选）</label>
+                    <input 
+                        type="file" 
+                        id="file" 
+                        name="file" 
+                        class="form-control"
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png"
+                    />
+                    <small class="text-secondary mt-sm" style="display: block;">
+                        支持：PDF、Word、Excel、图片，最大 20MB
+                    </small>
+                </div>
+
+                <!-- 按钮 -->
+                <div class="card-footer mt-lg">
+                    <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8m0-4h.01M12 9v.01" />
+                        </svg>
+                        <span class="btn-text">提交建议</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 我的建议列表 -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">我提交的建议</h2>
+            <p class="card-subtitle">共 {{ sugs|length }} 项</p>
+        </div>
+        <div class="card-body">
+            {% if sugs %}
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>标题</th>
+                            <th>分类</th>
+                            <th>提交时间</th>
+                            <th>审核状态</th>
+                            <th>进度</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sug in sugs %}
+                        <tr>
+                            <td><strong>#{{ sug.id }}</strong></td>
+                            <td>{{ sug.title }}</td>
+                            <td>
+                                <span class="badge badge-primary">{{ sug.category }}</span>
+                            </td>
+                            <td class="text-secondary">{{ sug.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                {% if sug.status == '待审核' %}
+                                <span class="badge badge-warning">待审核</span>
+                                {% elif sug.status == '已采纳' %}
+                                <span class="badge badge-success">已采纳</span>
+                                {% else %}
+                                <span class="badge badge-error">已驳回</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if sug.implement_status == '未开始' %}
+                                <span class="badge badge-secondary">未开始</span>
+                                {% elif sug.implement_status == '进行中' %}
+                                <span class="badge badge-primary">进行中</span>
+                                {% else %}
+                                <span class="badge badge-success">已完成</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center mb-lg mt-lg">
+                <p class="text-secondary">还没有提交任何建议</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // 字符计数
+    const counters = {
+        'title': 'titleCount',
+        'desc_now': 'descNowCount',
+        'desc_plan': 'descPlanCount',
+        'desc_result': 'descResultCount'
+    };
+
+    Object.entries(counters).forEach(([inputId, counterId]) => {
+        const input = document.getElementById(inputId);
+        const counter = document.getElementById(counterId);
+        if (input && counter) {
+            input.addEventListener('input', () => {
+                counter.textContent = input.value.length;
+            });
+        }
+    });
+
+    // 表单提交
+    const form = document.getElementById('suggestionForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', (e) => {
+        submitBtn.classList.add('btn-loading');
+        submitBtn.disabled = true;
+    });
+</script>
+{% endblock %}
